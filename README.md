@@ -10,7 +10,7 @@ lint/format standard plus enforcement of the project conventions:
 - House base: tab indent, double quotes, `recommended` + curated a11y/perf/suspicious warns,
   CSS ignored by the formatter.
 
-> **Hardcoded colors** are intentionally **not** a Biome rule: Biome 2.4 has no color rule and its
+> **Hardcoded colors** are intentionally **not** a Biome rule: Biome (still true as of 2.5) has no color rule and its
 > GritQL plugin layer does not emit diagnostics for string-content matches. Colors are enforced
 > globally by the `content-guard` hook in `~/.claude` (covers every editor write, every repo).
 > This package is the **linter** layer; the hook is the **global** layer.
@@ -25,7 +25,7 @@ Then make the project's `biome.json` extend it (local keys override the shared o
 
 ```jsonc
 {
-	"$schema": "https://biomejs.dev/schemas/2.4.2/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.5.10/schema.json",
 	"extends": ["@kopandante/biome-config/biome.json"],
 	// project-specific overrides go here
 }
