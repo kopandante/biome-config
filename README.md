@@ -8,12 +8,15 @@ lint/format standard plus enforcement of the project conventions:
 - **`noRestrictedElements: warn`** — no native `<button>/<input>/<select>/<textarea>/<dialog>`;
   use the shadcn primitives. (`components/ui/**` is exempted — that is where the primitives live.)
 - House base: tab indent, double quotes, `recommended` + curated a11y/perf/suspicious warns,
-  CSS ignored by the formatter.
+  CSS untouched by Biome (both linter and formatter disabled — CSS is governed by design-lint
+  and the content-guard hook, not this package).
 
-> **Hardcoded colors** are intentionally **not** a Biome rule: Biome (still true as of 2.5) has no color rule and its
-> GritQL plugin layer does not emit diagnostics for string-content matches. Colors are enforced
-> globally by the `content-guard` hook in `~/.claude` (covers every editor write, every repo).
-> This package is the **linter** layer; the hook is the **global** layer.
+> **Hardcoded colors** are intentionally **not** enforced via Biome here: Biome has no color rule
+> applicable to this stack (`noHexColors` is CSS-only and this config disables CSS linting;
+> 2.5's `noReactNativeLiteralColors` is React-Native-only), and the GritQL plugin layer did not
+> emit diagnostics for string-content matches when evaluated on 2.4 (not re-verified on 2.5).
+> Colors are enforced globally by the `content-guard` hook in `~/.claude` (covers every editor
+> write, every repo). This package is the **linter** layer; the hook is the **global** layer.
 
 ## Adopt in an existing project
 
@@ -23,15 +26,24 @@ bun add -D github:kopandante/biome-config   # or the npm name once published
 
 Then make the project's `biome.json` extend it (local keys override the shared ones):
 
-```jsonc
+```json
 {
 	"$schema": "https://biomejs.dev/schemas/2.5.10/schema.json",
-	"extends": ["@kopandante/biome-config/biome.json"],
-	// project-specific overrides go here
+	"extends": ["@kopandante/biome-config/biome.json"]
 }
 ```
 
+Project-specific overrides go as extra keys next to `extends` (no trailing comma after the last
+key — a trailing comma is a hard config error and Biome exits without linting). Match the
+`$schema` version to your installed `@biomejs/biome` (install `^2.5` for the URL above; a 2.4.x
+binary will print a schema-mismatch info line on every run until they match).
+
 `extends` merges least-relevant-first, so anything the project sets wins over the shared base.
+
+> **Planned follow-up:** `linter.rules.recommended` is deprecated in Biome 2.5 in favor of
+> `rules.preset` and will be removed in Biome 3. `preset` is a hard config error on 2.4.x
+> binaries, so this package keeps `recommended` while any fleet client still runs 2.4.
+> Once the whole fleet is on >=2.5, migrate this config with `biome migrate`.
 
 ## New projects
 
